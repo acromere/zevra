@@ -38,6 +38,13 @@ public class OperatingSystem {
 
 	/**
 	 * The name of the system property that sets the path of the JPackage application.
+	 * This is a non-Java constant with a similar name to the launcher property.
+	 */
+	public static final String JPACKAGE_APP_ROOT = "jpackage.app-root";
+
+	/**
+	 * The name of the system property that sets the path of the JPackage application.
+	 * Yes, Java named the launcher property "jpackage.app-path".
 	 */
 	public static final String JPACKAGE_APP_PATH = "jpackage.app-path";
 
@@ -558,6 +565,17 @@ public class OperatingSystem {
 	 * Convenience method to get the JPackage application path.
 	 *
 	 * @return The JPackage application path.
+	 */
+	@SuppressWarnings( "unused" )
+	public static Path getJPackageAppRoot() {
+		String path = System.getProperty( JPACKAGE_APP_ROOT );
+		return path == null ? null : Path.of( path );
+	}
+
+	/**
+	 * Convenience method to get the JPackage launcher path.
+	 *
+	 * @return The JPackage launcher path.
 	 */
 	@SuppressWarnings( "unused" )
 	public static Path getJPackageAppPath() {
