@@ -587,17 +587,6 @@ public class OperatingSystem {
 	 * @return The JPackage launcher path.
 	 */
 	@SuppressWarnings( "unused" )
-	public static Path getJPackageAppRoot() {
-		String path = System.getProperty( JPACKAGE_APP_ROOT );
-		return path == null ? null : Path.of( path );
-	}
-
-	/**
-	 * Convenience method to get the JPackage launcher path.
-	 *
-	 * @return The JPackage launcher path.
-	 */
-	@SuppressWarnings( "unused" )
 	public static Path getJPackageAppPath() {
 		String path = System.getProperty( JPACKAGE_APP_PATH );
 		return path == null ? null : Path.of( path );
