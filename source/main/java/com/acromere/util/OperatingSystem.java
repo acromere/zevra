@@ -27,6 +27,11 @@ import java.util.*;
 public class OperatingSystem {
 
 	/**
+	 * The name of the system property that sets the root of the Java launcher.
+	 */
+	public static final String CUSTOM_JPACKAGE_ROOT = "java.launcher.root";
+
+	/**
 	 * The name of the system property that overrides the Java launcher name.
 	 */
 	public static final String CUSTOM_LAUNCHER_NAME = "java.launcher.name";
@@ -35,12 +40,6 @@ public class OperatingSystem {
 	 * The name of the system property that sets the path of the Java launcher.
 	 */
 	public static final String CUSTOM_LAUNCHER_PATH = "java.launcher.path";
-
-	/**
-	 * The name of the system property that sets the path of the JPackage application.
-	 * This is a non-Java constant with a similar name to the launcher property.
-	 */
-	public static final String JPACKAGE_APP_ROOT = "jpackage.app-root";
 
 	/**
 	 * The name of the system property that sets the path of the JPackage application.
@@ -561,15 +560,25 @@ public class OperatingSystem {
 		return launcherName + getExeSuffix();
 	}
 
-	/**
-	 * Convenience method to get the JPackage application path.
-	 *
-	 * @return The JPackage application path.
-	 */
-	@SuppressWarnings( "unused" )
-	public static Path getJPackageAppRoot() {
-		String path = System.getProperty( JPACKAGE_APP_ROOT );
-		return path == null ? null : Path.of( path );
+	public static String getJavaJPackageRoot() {
+		// Custom root
+		String jPackageRoot = System.getProperty( CUSTOM_JPACKAGE_ROOT );
+		if( jPackageRoot != null ) return jPackageRoot;
+
+		// JPackage root
+		if( System.getProperty( JPACKAGE_APP_PATH ) != null ) {
+			Path root = Paths.get( System.getProperty( JPACKAGE_APP_PATH ) );
+			if( isWindows() ) {
+				return root.getParent().toString();
+			} else if( isMac() ) {
+				return root.getParent().getParent().getParent().toString();
+			} else {
+				return root.getParent().getParent().toString();
+			}
+		}
+
+		// Official root
+		return System.getProperty( "java.home" );
 	}
 
 	/**
