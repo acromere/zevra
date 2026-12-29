@@ -349,6 +349,7 @@ public class OperatingSystem {
 	 * @return true if the process has the elevated privilege flag set.
 	 */
 	static boolean deriveProcessElevatedFlag() {
+		if( isMac() && System.getenv( "__AUTHORIZATION" ) != null ) return true;
 		return ELEVATED_PRIVILEGE_VALUE.equals( System.getProperty( PROCESS_PRIVILEGE_KEY ) );
 	}
 
