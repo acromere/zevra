@@ -9,6 +9,10 @@ import org.junit.jupiter.params.provider.MethodSource;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Paths;
+import java.sql.Array;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -34,26 +38,32 @@ class OperatingSystemTest {
 
 	private static final String WINDOWS_SHARED_DATA = "C:\\ProgramData";
 
+	private static final String ARCH_X86 = "x86";
+
+	private static final String ARCH_X64 = "x86_64";
+
+	private static final String ARCH_ARM = "aarch64";
+
 	static Stream<Arguments> getUserFolder() {
 		return Stream.of(
-			Arguments.of( "Windows 10", "x86", "10.0", WINDOWS_USER_HOME, WINDOWS_USER_DATA, WINDOWS_SHARED_DATA, OperatingSystem.UserFolder.DESKTOP, WINDOWS_USER_HOME + "/Desktop" ),
-			Arguments.of( "Windows 10", "x86", "10.0", WINDOWS_USER_HOME, WINDOWS_USER_DATA, WINDOWS_SHARED_DATA, OperatingSystem.UserFolder.DOWNLOAD, WINDOWS_USER_HOME + "/Downloads" ),
-			Arguments.of( "Windows 10", "x86", "10.0", WINDOWS_USER_HOME, WINDOWS_USER_DATA, WINDOWS_SHARED_DATA, OperatingSystem.UserFolder.DOCUMENTS, WINDOWS_USER_HOME + "/Documents" ),
-			Arguments.of( "Windows 10", "x86", "10.0", WINDOWS_USER_HOME, WINDOWS_USER_DATA, WINDOWS_SHARED_DATA, OperatingSystem.UserFolder.MUSIC, WINDOWS_USER_HOME + "/Music" ),
-			Arguments.of( "Windows 10", "x86", "10.0", WINDOWS_USER_HOME, WINDOWS_USER_DATA, WINDOWS_SHARED_DATA, OperatingSystem.UserFolder.PHOTOS, WINDOWS_USER_HOME + "/Pictures" ),
-			Arguments.of( "Windows 10", "x86", "10.0", WINDOWS_USER_HOME, WINDOWS_USER_DATA, WINDOWS_SHARED_DATA, OperatingSystem.UserFolder.VIDEOS, WINDOWS_USER_HOME + "/Videos" ),
-			Arguments.of( "Mac OS X", "x86_64", "14", MACOSX_USER_HOME, MACOSX_USER_DATA, MACOSX_SHARED_DATA, OperatingSystem.UserFolder.DESKTOP, MACOSX_USER_HOME + "/Desktop" ),
-			Arguments.of( "Mac OS X", "x86_64", "14", MACOSX_USER_HOME, MACOSX_USER_DATA, MACOSX_SHARED_DATA, OperatingSystem.UserFolder.DOWNLOAD, MACOSX_USER_HOME + "/Downloads" ),
-			Arguments.of( "Mac OS X", "x86_64", "14", MACOSX_USER_HOME, MACOSX_USER_DATA, MACOSX_SHARED_DATA, OperatingSystem.UserFolder.DOCUMENTS, MACOSX_USER_HOME + "/Documents" ),
-			Arguments.of( "Mac OS X", "x86_64", "14", MACOSX_USER_HOME, MACOSX_USER_DATA, MACOSX_SHARED_DATA, OperatingSystem.UserFolder.MUSIC, MACOSX_USER_HOME + "/Music" ),
-			Arguments.of( "Mac OS X", "x86_64", "14", MACOSX_USER_HOME, MACOSX_USER_DATA, MACOSX_SHARED_DATA, OperatingSystem.UserFolder.PHOTOS, MACOSX_USER_HOME + "/Pictures" ),
-			Arguments.of( "Mac OS X", "x86_64", "14", MACOSX_USER_HOME, MACOSX_USER_DATA, MACOSX_SHARED_DATA, OperatingSystem.UserFolder.VIDEOS, MACOSX_USER_HOME + "/Videos" ),
-			Arguments.of( "Linux", "x86_64", "2.6.32_45", UNIX_USER_HOME, UNIX_USER_DATA, UNIX_SHARED_DATA, OperatingSystem.UserFolder.DESKTOP, UNIX_USER_HOME + "/Desktop" ),
-			Arguments.of( "Linux", "x86_64", "2.6.32_45", UNIX_USER_HOME, UNIX_USER_DATA, UNIX_SHARED_DATA, OperatingSystem.UserFolder.DOWNLOAD, UNIX_USER_HOME + "/Downloads" ),
-			Arguments.of( "Linux", "x86_64", "2.6.32_45", UNIX_USER_HOME, UNIX_USER_DATA, UNIX_SHARED_DATA, OperatingSystem.UserFolder.DOCUMENTS, UNIX_USER_HOME + "/Documents" ),
-			Arguments.of( "Linux", "x86_64", "2.6.32_45", UNIX_USER_HOME, UNIX_USER_DATA, UNIX_SHARED_DATA, OperatingSystem.UserFolder.MUSIC, UNIX_USER_HOME + "/Music" ),
-			Arguments.of( "Linux", "x86_64", "2.6.32_45", UNIX_USER_HOME, UNIX_USER_DATA, UNIX_SHARED_DATA, OperatingSystem.UserFolder.PHOTOS, UNIX_USER_HOME + "/Pictures" ),
-			Arguments.of( "Linux", "x86_64", "2.6.32_45", UNIX_USER_HOME, UNIX_USER_DATA, UNIX_SHARED_DATA, OperatingSystem.UserFolder.VIDEOS, UNIX_USER_HOME + "/Videos" )
+			Arguments.of( "Windows 10", ARCH_X86, "10.0", WINDOWS_USER_HOME, WINDOWS_USER_DATA, WINDOWS_SHARED_DATA, OperatingSystem.UserFolder.DESKTOP, WINDOWS_USER_HOME + "/Desktop" ),
+			Arguments.of( "Windows 10", ARCH_X86, "10.0", WINDOWS_USER_HOME, WINDOWS_USER_DATA, WINDOWS_SHARED_DATA, OperatingSystem.UserFolder.DOWNLOAD, WINDOWS_USER_HOME + "/Downloads" ),
+			Arguments.of( "Windows 10", ARCH_X86, "10.0", WINDOWS_USER_HOME, WINDOWS_USER_DATA, WINDOWS_SHARED_DATA, OperatingSystem.UserFolder.DOCUMENTS, WINDOWS_USER_HOME + "/Documents" ),
+			Arguments.of( "Windows 10", ARCH_X86, "10.0", WINDOWS_USER_HOME, WINDOWS_USER_DATA, WINDOWS_SHARED_DATA, OperatingSystem.UserFolder.MUSIC, WINDOWS_USER_HOME + "/Music" ),
+			Arguments.of( "Windows 10", ARCH_X86, "10.0", WINDOWS_USER_HOME, WINDOWS_USER_DATA, WINDOWS_SHARED_DATA, OperatingSystem.UserFolder.PHOTOS, WINDOWS_USER_HOME + "/Pictures" ),
+			Arguments.of( "Windows 10", ARCH_X86, "10.0", WINDOWS_USER_HOME, WINDOWS_USER_DATA, WINDOWS_SHARED_DATA, OperatingSystem.UserFolder.VIDEOS, WINDOWS_USER_HOME + "/Videos" ),
+			Arguments.of( "Mac OS X", ARCH_X64, "14", MACOSX_USER_HOME, MACOSX_USER_DATA, MACOSX_SHARED_DATA, OperatingSystem.UserFolder.DESKTOP, MACOSX_USER_HOME + "/Desktop" ),
+			Arguments.of( "Mac OS X", ARCH_X64, "14", MACOSX_USER_HOME, MACOSX_USER_DATA, MACOSX_SHARED_DATA, OperatingSystem.UserFolder.DOWNLOAD, MACOSX_USER_HOME + "/Downloads" ),
+			Arguments.of( "Mac OS X", ARCH_X64, "14", MACOSX_USER_HOME, MACOSX_USER_DATA, MACOSX_SHARED_DATA, OperatingSystem.UserFolder.DOCUMENTS, MACOSX_USER_HOME + "/Documents" ),
+			Arguments.of( "Mac OS X", ARCH_X64, "14", MACOSX_USER_HOME, MACOSX_USER_DATA, MACOSX_SHARED_DATA, OperatingSystem.UserFolder.MUSIC, MACOSX_USER_HOME + "/Music" ),
+			Arguments.of( "Mac OS X", ARCH_X64, "14", MACOSX_USER_HOME, MACOSX_USER_DATA, MACOSX_SHARED_DATA, OperatingSystem.UserFolder.PHOTOS, MACOSX_USER_HOME + "/Pictures" ),
+			Arguments.of( "Mac OS X", ARCH_X64, "14", MACOSX_USER_HOME, MACOSX_USER_DATA, MACOSX_SHARED_DATA, OperatingSystem.UserFolder.VIDEOS, MACOSX_USER_HOME + "/Videos" ),
+			Arguments.of( "Linux", ARCH_X64, "2.6.32_45", UNIX_USER_HOME, UNIX_USER_DATA, UNIX_SHARED_DATA, OperatingSystem.UserFolder.DESKTOP, UNIX_USER_HOME + "/Desktop" ),
+			Arguments.of( "Linux", ARCH_X64, "2.6.32_45", UNIX_USER_HOME, UNIX_USER_DATA, UNIX_SHARED_DATA, OperatingSystem.UserFolder.DOWNLOAD, UNIX_USER_HOME + "/Downloads" ),
+			Arguments.of( "Linux", ARCH_X64, "2.6.32_45", UNIX_USER_HOME, UNIX_USER_DATA, UNIX_SHARED_DATA, OperatingSystem.UserFolder.DOCUMENTS, UNIX_USER_HOME + "/Documents" ),
+			Arguments.of( "Linux", ARCH_X64, "2.6.32_45", UNIX_USER_HOME, UNIX_USER_DATA, UNIX_SHARED_DATA, OperatingSystem.UserFolder.MUSIC, UNIX_USER_HOME + "/Music" ),
+			Arguments.of( "Linux", ARCH_X64, "2.6.32_45", UNIX_USER_HOME, UNIX_USER_DATA, UNIX_SHARED_DATA, OperatingSystem.UserFolder.PHOTOS, UNIX_USER_HOME + "/Pictures" ),
+			Arguments.of( "Linux", ARCH_X64, "2.6.32_45", UNIX_USER_HOME, UNIX_USER_DATA, UNIX_SHARED_DATA, OperatingSystem.UserFolder.VIDEOS, UNIX_USER_HOME + "/Videos" )
 		);
 	}
 
@@ -151,7 +161,7 @@ class OperatingSystemTest {
 
 	@Test
 	void testWindows8() {
-		OperatingSystem.setup( "Windows 8", "x86", "6.2", WINDOWS_USER_DATA, WINDOWS_SHARED_DATA );
+		OperatingSystem.setup( "Windows 8", ARCH_X86, "6.2", WINDOWS_USER_DATA, WINDOWS_SHARED_DATA );
 		assertThat( OperatingSystem.isPosix() ).isFalse();
 		assertThat( OperatingSystem.isLinux() ).isFalse();
 		assertThat( OperatingSystem.isMac() ).isFalse();
@@ -168,7 +178,7 @@ class OperatingSystemTest {
 
 	@Test
 	void testWindows8_1() {
-		OperatingSystem.setup( "Windows 8.1", "x86", "6.3", WINDOWS_USER_DATA, WINDOWS_SHARED_DATA );
+		OperatingSystem.setup( "Windows 8.1", ARCH_X86, "6.3", WINDOWS_USER_DATA, WINDOWS_SHARED_DATA );
 		assertThat( OperatingSystem.isPosix() ).isFalse();
 		assertThat( OperatingSystem.isLinux() ).isFalse();
 		assertThat( OperatingSystem.isMac() ).isFalse();
@@ -185,7 +195,7 @@ class OperatingSystemTest {
 
 	@Test
 	void testWindows10() {
-		OperatingSystem.setup( "Windows 10", "x86", "10.0", WINDOWS_USER_DATA, WINDOWS_SHARED_DATA );
+		OperatingSystem.setup( "Windows 10", ARCH_X86, "10.0", WINDOWS_USER_DATA, WINDOWS_SHARED_DATA );
 		assertThat( OperatingSystem.isPosix() ).isFalse();
 		assertThat( OperatingSystem.isLinux() ).isFalse();
 		assertThat( OperatingSystem.isMac() ).isFalse();
@@ -202,7 +212,7 @@ class OperatingSystemTest {
 
 	@Test
 	void testWindows11() {
-		OperatingSystem.setup( "Microsoft Windows 11 Pro", "x86", "10.0.22621", WINDOWS_USER_DATA, WINDOWS_SHARED_DATA );
+		OperatingSystem.setup( "Microsoft Windows 11 Pro", ARCH_X86, "10.0.22621", WINDOWS_USER_DATA, WINDOWS_SHARED_DATA );
 		assertThat( OperatingSystem.isPosix() ).isFalse();
 		assertThat( OperatingSystem.isLinux() ).isFalse();
 		assertThat( OperatingSystem.isMac() ).isFalse();
@@ -237,7 +247,7 @@ class OperatingSystemTest {
 
 	@Test
 	void testDeriveProcessElevatedFlagMac() {
-		OperatingSystem.setup( "Mac OS X", "ppc", "10", UNIX_USER_DATA, UNIX_SHARED_DATA );
+		OperatingSystem.setup( "Mac OS X", ARCH_ARM, "10", UNIX_USER_DATA, UNIX_SHARED_DATA );
 		OperatingSystem.clearProcessElevatedFlag();
 		System.setProperty( OperatingSystem.PROCESS_PRIVILEGE_KEY, OperatingSystem.NORMAL_PRIVILEGE_VALUE );
 		assertThat( OperatingSystem.deriveProcessElevatedFlag() ).isFalse();
@@ -249,7 +259,7 @@ class OperatingSystemTest {
 
 	@Test
 	void testDeriveProcessElevatedFlagUnix() {
-		OperatingSystem.setup( "Linux", "x86_64", "2.6.32_45", UNIX_USER_DATA, UNIX_SHARED_DATA );
+		OperatingSystem.setup( "Linux", ARCH_X64, "2.6.32_45", UNIX_USER_DATA, UNIX_SHARED_DATA );
 		OperatingSystem.clearProcessElevatedFlag();
 		System.setProperty( OperatingSystem.PROCESS_PRIVILEGE_KEY, OperatingSystem.NORMAL_PRIVILEGE_VALUE );
 		assertThat( OperatingSystem.deriveProcessElevatedFlag() ).isFalse();
@@ -261,7 +271,7 @@ class OperatingSystemTest {
 
 	@Test
 	void testDeriveProcessElevatedFlagWindows() {
-		OperatingSystem.setup( "Windows 7", "x86", "6.1", WINDOWS_USER_DATA, WINDOWS_SHARED_DATA );
+		OperatingSystem.setup( "Windows 7", ARCH_X86, "6.1", WINDOWS_USER_DATA, WINDOWS_SHARED_DATA );
 		OperatingSystem.clearProcessElevatedFlag();
 		assertThat( OperatingSystem.deriveProcessElevatedFlag() ).isFalse();
 
@@ -271,26 +281,30 @@ class OperatingSystemTest {
 	}
 
 	@Test
-	@SuppressWarnings( "ResultOfMethodCallIgnored" )
 	void testElevateProcessMac() throws Exception {
-		OperatingSystem.setup( "Mac OS X", "ppc", "10", UNIX_USER_DATA, UNIX_SHARED_DATA );
+		OperatingSystem.setup( "Mac OS X", ARCH_ARM, "10", UNIX_USER_DATA, UNIX_SHARED_DATA );
 
-		String program = "vi";
-		ProcessBuilder builder = new ProcessBuilder( program );
-		File elevate = new File( System.getProperty( "java.io.tmpdir" ), "elevate" );
-		elevate.delete();
+		String title = "Xenon";
+		String program = "/Users/msoderquist@mastercontrol.com/Library/Application Support/Xenon/updates/Xenon.app";
+		List<String> args = List.of( "--log-level", "debug" );
 
-		OperatingSystem.elevateProcessBuilder( program, builder );
+		List<String> parms = new ArrayList<>();
+		parms.add( program );
+		parms.addAll( args );
+		ProcessBuilder builder = new ProcessBuilder( parms );
 
-		assertThat( builder.command().get( 0 ) ).isEqualTo( elevate.getCanonicalPath() );
-		assertThat( builder.command().get( 1 ) ).isEqualTo( program );
-		assertThat( builder.command() ).hasSize( 2 );
-		elevate.delete();
+		OperatingSystem.elevateProcessBuilder( title, builder );
+
+		String script = "do shell script \"open -a \\\"" + program + "\\\" --args " + String.join( " ", args ) + "\" with administrator privileges";
+		assertThat( builder.command().get( 0 ) ).isEqualTo( "osascript" );
+		assertThat( builder.command().get( 1 ) ).isEqualTo( "-e" );
+		assertThat( builder.command().get( 2 ) ).isEqualTo( script );
+		assertThat( builder.command() ).hasSize( 3 );
 	}
 
 	@Test
 	void testElevateProcessUnix() throws Exception {
-		OperatingSystem.setup( "Linux", "x86_64", "2.6.32_45", UNIX_USER_DATA, UNIX_SHARED_DATA );
+		OperatingSystem.setup( "Linux", ARCH_X64, "2.6.32_45", UNIX_USER_DATA, UNIX_SHARED_DATA );
 
 		String program = "vi";
 		ProcessBuilder builder = new ProcessBuilder( program );
@@ -328,7 +342,7 @@ class OperatingSystemTest {
 	@Test
 	@SuppressWarnings( "ResultOfMethodCallIgnored" )
 	void testElevateProcessWindows() throws Exception {
-		OperatingSystem.setup( "Windows 7", "x86", "6.1", WINDOWS_USER_DATA, WINDOWS_SHARED_DATA );
+		OperatingSystem.setup( "Windows 7", ARCH_X86, "6.1", WINDOWS_USER_DATA, WINDOWS_SHARED_DATA );
 
 		String program = "notepad.exe";
 		ProcessBuilder builder = new ProcessBuilder( program );
@@ -348,7 +362,7 @@ class OperatingSystemTest {
 
 	@Test
 	void testReduceProcessMac() throws Exception {
-		OperatingSystem.setup( "Mac OS X", "ppc", "10", UNIX_USER_DATA, UNIX_SHARED_DATA );
+		OperatingSystem.setup( "Mac OS X", ARCH_ARM, "10", UNIX_USER_DATA, UNIX_SHARED_DATA );
 		System.setProperty( OperatingSystem.PROCESS_PRIVILEGE_KEY, OperatingSystem.ELEVATED_PRIVILEGE_VALUE );
 		ProcessBuilder builder = new ProcessBuilder( "textmate" );
 
@@ -365,7 +379,7 @@ class OperatingSystemTest {
 
 	@Test
 	void testReduceProcessUnix() throws Exception {
-		OperatingSystem.setup( "Linux", "x86_64", "2.6.32_45", UNIX_USER_DATA, UNIX_SHARED_DATA );
+		OperatingSystem.setup( "Linux", ARCH_X64, "2.6.32_45", UNIX_USER_DATA, UNIX_SHARED_DATA );
 		System.setProperty( OperatingSystem.PROCESS_PRIVILEGE_KEY, OperatingSystem.ELEVATED_PRIVILEGE_VALUE );
 		ProcessBuilder builder = new ProcessBuilder( "vi" );
 
@@ -382,7 +396,7 @@ class OperatingSystemTest {
 
 	@Test
 	void testReduceProcessWindows() {
-		OperatingSystem.setup( "Windows 7", "x86", "6.1", WINDOWS_USER_DATA, WINDOWS_SHARED_DATA );
+		OperatingSystem.setup( "Windows 7", ARCH_X86, "6.1", WINDOWS_USER_DATA, WINDOWS_SHARED_DATA );
 		System.setProperty( OperatingSystem.PROCESS_PRIVILEGE_KEY, OperatingSystem.ELEVATED_PRIVILEGE_VALUE );
 		ProcessBuilder builder = new ProcessBuilder( OperatingSystem.getJavaLauncherPath(), "-jar", "C:\\Program Files\\Escape\\program.jar", "-update", "false" );
 
@@ -406,10 +420,10 @@ class OperatingSystemTest {
 
 	@Test
 	void testResolveNativeLibPath() {
-		OperatingSystem.setup( "Windows 8", "x86", "6.2", WINDOWS_USER_DATA, WINDOWS_SHARED_DATA );
+		OperatingSystem.setup( "Windows 8", ARCH_X86, "6.2", WINDOWS_USER_DATA, WINDOWS_SHARED_DATA );
 		assertThat( OperatingSystem.resolveNativeLibPath( "rxtxSerial" ) ).isEqualTo( "win/x86/rxtxSerial.dll" );
 
-		OperatingSystem.setup( "Linux", "x86_64", "2.6.32_45", UNIX_USER_DATA, UNIX_SHARED_DATA );
+		OperatingSystem.setup( "Linux", ARCH_X64, "2.6.32_45", UNIX_USER_DATA, UNIX_SHARED_DATA );
 		assertThat( OperatingSystem.resolveNativeLibPath( "rxtxSerial" ) ).isEqualTo( "linux/x86_64/librxtxSerial.so" );
 	}
 
@@ -422,55 +436,55 @@ class OperatingSystemTest {
 
 	@Test
 	void testGetUserProgramDataFolder() {
-		OperatingSystem.setup( "Windows 10", "x86", "10.0", WINDOWS_USER_DATA, WINDOWS_SHARED_DATA );
+		OperatingSystem.setup( "Windows 10", ARCH_X86, "10.0", WINDOWS_USER_DATA, WINDOWS_SHARED_DATA );
 		assertThat( OperatingSystem.getUserProgramDataFolder( "program", "Program" ) ).isEqualTo( Paths.get( WINDOWS_USER_DATA ).resolve( "Program" ) );
 
-		OperatingSystem.setup( "Mac OS X", "x86_64", "14", MACOSX_USER_DATA, MACOSX_SHARED_DATA );
+		OperatingSystem.setup( "Mac OS X", ARCH_X64, "14", MACOSX_USER_DATA, MACOSX_SHARED_DATA );
 		assertThat( OperatingSystem.getUserProgramDataFolder( "program", "Program" ) ).isEqualTo( Paths.get( MACOSX_USER_DATA ).resolve( "Program" ) );
 
-		OperatingSystem.setup( "Linux", "x86_64", "2.6.32_45", UNIX_USER_DATA, UNIX_SHARED_DATA );
+		OperatingSystem.setup( "Linux", ARCH_X64, "2.6.32_45", UNIX_USER_DATA, UNIX_SHARED_DATA );
 		assertThat( OperatingSystem.getUserProgramDataFolder( "program", "Program" ) ).isEqualTo( Paths.get( UNIX_USER_DATA ).resolve( "program" ) );
 	}
 
 	@Test
 	void testBaseGetUserProgramDataFolder() {
-		OperatingSystem.setup( "Windows 10", "x86", "10.0", WINDOWS_USER_DATA, WINDOWS_SHARED_DATA );
+		OperatingSystem.setup( "Windows 10", ARCH_X86, "10.0", WINDOWS_USER_DATA, WINDOWS_SHARED_DATA );
 		assertThat( OperatingSystem.getUserProgramDataFolder() ).isEqualTo( Paths.get( WINDOWS_USER_DATA ) );
 
-		OperatingSystem.setup( "Mac OS X", "x86_64", "14", MACOSX_USER_DATA, MACOSX_SHARED_DATA );
+		OperatingSystem.setup( "Mac OS X", ARCH_X64, "14", MACOSX_USER_DATA, MACOSX_SHARED_DATA );
 		assertThat( OperatingSystem.getUserProgramDataFolder() ).isEqualTo( Paths.get( MACOSX_USER_DATA ) );
 
-		OperatingSystem.setup( "Linux", "x86_64", "2.6.32_45", UNIX_USER_DATA, UNIX_SHARED_DATA );
+		OperatingSystem.setup( "Linux", ARCH_X64, "2.6.32_45", UNIX_USER_DATA, UNIX_SHARED_DATA );
 		assertThat( OperatingSystem.getUserProgramDataFolder() ).isEqualTo( Paths.get( UNIX_USER_DATA ) );
 	}
 
 	@Test
 	void testGetSharedProgramDataFolder() {
-		OperatingSystem.setup( "Windows 10", "x86", "10.0", WINDOWS_USER_DATA, WINDOWS_SHARED_DATA );
+		OperatingSystem.setup( "Windows 10", ARCH_X86, "10.0", WINDOWS_USER_DATA, WINDOWS_SHARED_DATA );
 		assertThat( OperatingSystem.getSharedProgramDataFolder( "program", "Program" ) ).isEqualTo( Paths.get( WINDOWS_SHARED_DATA ).resolve( "Program" ) );
 
-		OperatingSystem.setup( "Mac OS X", "x86_64", "14", MACOSX_USER_DATA, MACOSX_SHARED_DATA );
+		OperatingSystem.setup( "Mac OS X", ARCH_X64, "14", MACOSX_USER_DATA, MACOSX_SHARED_DATA );
 		assertThat( OperatingSystem.getSharedProgramDataFolder( "program", "Program" ) ).isEqualTo( Paths.get( MACOSX_SHARED_DATA ).resolve( "Program" ) );
 
-		OperatingSystem.setup( "Linux", "x86_64", "2.6.32_45", UNIX_USER_DATA, UNIX_SHARED_DATA );
+		OperatingSystem.setup( "Linux", ARCH_X64, "2.6.32_45", UNIX_USER_DATA, UNIX_SHARED_DATA );
 		assertThat( OperatingSystem.getSharedProgramDataFolder( "program", "Program" ) ).isEqualTo( Paths.get( UNIX_SHARED_DATA ).resolve( "program" ) );
 	}
 
 	@Test
 	void testGetBaseSharedProgramDataFolder() {
-		OperatingSystem.setup( "Windows 10", "x86", "10.0", WINDOWS_USER_DATA, WINDOWS_SHARED_DATA );
+		OperatingSystem.setup( "Windows 10", ARCH_X86, "10.0", WINDOWS_USER_DATA, WINDOWS_SHARED_DATA );
 		assertThat( OperatingSystem.getSharedProgramDataFolder() ).isEqualTo( Paths.get( WINDOWS_SHARED_DATA ) );
 
-		OperatingSystem.setup( "Mac OS X", "x86_64", "14", MACOSX_USER_DATA, MACOSX_SHARED_DATA );
+		OperatingSystem.setup( "Mac OS X", ARCH_X64, "14", MACOSX_USER_DATA, MACOSX_SHARED_DATA );
 		assertThat( OperatingSystem.getSharedProgramDataFolder() ).isEqualTo( Paths.get( MACOSX_SHARED_DATA ) );
 
-		OperatingSystem.setup( "Linux", "x86_64", "2.6.32_45", UNIX_USER_DATA, UNIX_SHARED_DATA );
+		OperatingSystem.setup( "Linux", ARCH_X64, "2.6.32_45", UNIX_USER_DATA, UNIX_SHARED_DATA );
 		assertThat( OperatingSystem.getSharedProgramDataFolder() ).isEqualTo( Paths.get( UNIX_SHARED_DATA ) );
 	}
 
 	@Test
 	void testGetJavaLauncherName() {
-		OperatingSystem.setup( "Linux", "x86_64", "2.6.32_45", UNIX_USER_DATA, UNIX_SHARED_DATA );
+		OperatingSystem.setup( "Linux", ARCH_X64, "2.6.32_45", UNIX_USER_DATA, UNIX_SHARED_DATA );
 		assertThat( OperatingSystem.getJavaLauncherName() ).isEqualTo( OperatingSystem.isWindows() ? "javaw.exe" : "java" );
 
 		System.setProperty( OperatingSystem.CUSTOM_LAUNCHER_NAME, "Mock" );
@@ -479,7 +493,7 @@ class OperatingSystemTest {
 
 	@Test
 	void testGetJavaLauncherPath() {
-		OperatingSystem.setup( "Linux", "x86_64", "2.6.32_45", UNIX_USER_DATA, UNIX_SHARED_DATA );
+		OperatingSystem.setup( "Linux", ARCH_X64, "2.6.32_45", UNIX_USER_DATA, UNIX_SHARED_DATA );
 		assertThat( OperatingSystem.getJavaLauncherPath() ).isEqualTo( System.getProperty( "java.home" ) + File.separator + "bin" + File.separator + OperatingSystem.getJavaLauncherName() );
 
 		System.setProperty( OperatingSystem.CUSTOM_LAUNCHER_PATH, "/this/is/the/launcher/path" );
@@ -489,7 +503,7 @@ class OperatingSystemTest {
 
 	@Test
 	void testGetJavaLauncherNameWithJPackageAppPath() {
-		OperatingSystem.setup( "Linux", "x86_64", "2.6.32_45", UNIX_USER_DATA, UNIX_SHARED_DATA );
+		OperatingSystem.setup( "Linux", ARCH_X64, "2.6.32_45", UNIX_USER_DATA, UNIX_SHARED_DATA );
 		assertThat( OperatingSystem.getJavaLauncherName() ).isEqualTo( OperatingSystem.isWindows() ? "javaw.exe" : "java" );
 
 		System.setProperty( OperatingSystem.JPACKAGE_APP_PATH, "/this/is/the/launcher/path/Mock" );
@@ -498,7 +512,7 @@ class OperatingSystemTest {
 
 	@Test
 	void testGetJavaLauncherPathWithJPackageAppPath() {
-		OperatingSystem.setup( "Linux", "x86_64", "2.6.32_45", UNIX_USER_DATA, UNIX_SHARED_DATA );
+		OperatingSystem.setup( "Linux", ARCH_X64, "2.6.32_45", UNIX_USER_DATA, UNIX_SHARED_DATA );
 		assertThat( OperatingSystem.getJavaLauncherPath() ).isEqualTo( System.getProperty( "java.home" ) + File.separator + "bin" + File.separator + OperatingSystem.getJavaLauncherName() );
 
 		System.setProperty( OperatingSystem.JPACKAGE_APP_PATH, "/this/is/the/launcher/path/Mock" );
@@ -507,7 +521,7 @@ class OperatingSystemTest {
 
 	@Test
 	void testGetJavaLauncherNameWithWindowsPath() {
-		OperatingSystem.setup( "Windows 10", "x86", "10.0", WINDOWS_USER_DATA, WINDOWS_SHARED_DATA );
+		OperatingSystem.setup( "Windows 10", ARCH_X86, "10.0", WINDOWS_USER_DATA, WINDOWS_SHARED_DATA );
 		assertThat( OperatingSystem.getJavaLauncherName() ).isEqualTo( OperatingSystem.isWindows() ? "javaw.exe" : "java" );
 
 		String launcherPath = "C:\\Program Files\\Mock\\Mock.exe";
@@ -517,7 +531,7 @@ class OperatingSystemTest {
 
 	@Test
 	void testGetJavaLauncherPathWithWindowsPath() {
-		OperatingSystem.setup( "Windows 10", "x86", "10.0", WINDOWS_USER_DATA, WINDOWS_SHARED_DATA );
+		OperatingSystem.setup( "Windows 10", ARCH_X86, "10.0", WINDOWS_USER_DATA, WINDOWS_SHARED_DATA );
 		assertThat( OperatingSystem.getJavaLauncherName() ).isEqualTo( OperatingSystem.isWindows() ? "javaw.exe" : "java" );
 
 		String launcherPath = "C:\\Program Files\\Mock\\Mock.exe";
