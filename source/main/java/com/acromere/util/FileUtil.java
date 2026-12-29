@@ -1012,12 +1012,14 @@ public class FileUtil {
 							if( event.context().equals( path.getFileName() ) ) {
 								return;
 							}
+							if( Files.exists( path ) ) return;
 						}
 					}
 					key.reset();
 				}
 				checkDuration += checkDelay;
 			}
+			if( Files.exists( path ) ) return;
 			throw new TimeoutException( "Timed out waiting for path to exist: " + path );
 		}
 	}
