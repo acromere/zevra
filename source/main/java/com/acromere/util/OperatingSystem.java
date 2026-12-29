@@ -11,6 +11,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * A class to determine information about the operating system, such as
@@ -348,6 +349,7 @@ public class OperatingSystem {
 	 * @return true if the process has the elevated privilege flag set.
 	 */
 	static boolean deriveProcessElevatedFlag() {
+		if( isMac() && System.getenv( "__AUTHORIZATION" ) != null ) return true;
 		return ELEVATED_PRIVILEGE_VALUE.equals( System.getProperty( PROCESS_PRIVILEGE_KEY ) );
 	}
 
@@ -456,7 +458,7 @@ public class OperatingSystem {
 	 * @param builder The process builder
 	 * @return The started process
 	 * @throws IOException If an I/O error occurs
-	 * @see #elevateProcessBuilder( String, ProcessBuilder )
+	 * @see #elevateProcessBuilder(String, ProcessBuilder)
 	 */
 	@SuppressWarnings( "unused" )
 	public static Process startProcessElevated( String title, ProcessBuilder builder ) throws IOException {
@@ -475,7 +477,7 @@ public class OperatingSystem {
 	 * @param builder The process builder
 	 * @return The started process
 	 * @throws IOException If an I/O error occurs
-	 * @see #reduceProcessBuilder( ProcessBuilder )
+	 * @see #reduceProcessBuilder(ProcessBuilder)
 	 */
 	@SuppressWarnings( "unused" )
 	public static Process startProcessReduced( ProcessBuilder builder ) throws IOException {
@@ -494,10 +496,19 @@ public class OperatingSystem {
 	 */
 	@SuppressWarnings( "UnusedReturnValue" )
 	public static ProcessBuilder elevateProcessBuilder( String title, ProcessBuilder builder ) throws IOException {
-		List<String> command = getElevateCommands( title );
-		command.addAll( builder.command() );
-		builder.command( command );
-		builder.environment().put( PROCESS_PRIVILEGE_KEY, ELEVATED_PRIVILEGE_VALUE );
+		if( isMac() ) {
+			List<String> command = builder.command();
+			String program = command.getFirst();
+			String args = command.stream().skip( 1 ).collect( Collectors.joining( " " ) );
+			String script = "do shell script \"open -a \\\"" + program + "\\\" --args " + args + "\" with administrator privileges";
+			builder.command( List.of( "osascript", "-e", script ) );
+		} else {
+			List<String> command = getElevateCommands( title );
+			command.addAll( builder.command() );
+			builder.command( command );
+			builder.environment().put( PROCESS_PRIVILEGE_KEY, ELEVATED_PRIVILEGE_VALUE );
+		}
+
 		return builder;
 	}
 
@@ -794,7 +805,9 @@ public class OperatingSystem {
 		List<String> commands = new ArrayList<>();
 
 		if( isMac() ) {
-			commands.add( extractMacElevate().getPath() );
+			// Elevation is done with a script wrapper
+			// Do not add anything to the commands here
+			return commands;
 		} else if( isUnix() ) {
 			File pkexec = new File( "/usr/bin/pkexec" );
 			File gksudo = new File( "/usr/bin/gksudo" );
